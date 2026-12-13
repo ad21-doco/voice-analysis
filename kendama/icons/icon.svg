@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#fbf5e6"/>
+      <stop offset="100%" stop-color="#ebd9b7"/>
+    </linearGradient>
+    <linearGradient id="wood" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#f0cb93"/>
+      <stop offset="55%" stop-color="#dba968"/>
+      <stop offset="100%" stop-color="#c48d4a"/>
+    </linearGradient>
+    <radialGradient id="tama" cx="35%" cy="30%" r="65%">
+      <stop offset="0%" stop-color="#f26652"/>
+      <stop offset="55%" stop-color="#d93829"/>
+      <stop offset="100%" stop-color="#9e1f14"/>
+    </radialGradient>
+  </defs>
+
+  <!-- 背景 -->
+  <rect width="512" height="512" rx="112" fill="url(#bg)"/>
+  <circle cx="256" cy="256" r="210" fill="none" stroke="#d8c098" stroke-width="6" stroke-dasharray="12 10" opacity="0.6"/>
+
+  <!-- 糸 -->
+  <path d="M256 266 Q326 320 356 218" fill="none" stroke="#5b3a24" stroke-width="7" stroke-linecap="round"/>
+
+  <!-- けん本体（ハンドル・剣先） -->
+  <path d="M244 134 L256 96 L268 134 L276 382 L286 410 Q256 426 226 410 L236 382 Z"
+        fill="url(#wood)" stroke="#4a2c18" stroke-width="11" stroke-linejoin="round"/>
+
+  <!-- 皿胴 -->
+  <rect x="190" y="218" width="132" height="44" rx="14"
+        fill="url(#wood)" stroke="#4a2c18" stroke-width="11"/>
+
+  <!-- 大皿（左） -->
+  <path d="M114 218 Q154 274 198 258 L198 220 Q154 202 114 218 Z"
+        fill="url(#wood)" stroke="#4a2c18" stroke-width="11" stroke-linejoin="round"/>
+  <ellipse cx="156" cy="218" rx="42" ry="12" fill="#c99552" stroke="#4a2c18" stroke-width="9"/>
+
+  <!-- 小皿（右） -->
+  <path d="M314 220 L314 258 Q352 270 384 222 Q350 206 314 220 Z"
+        fill="url(#wood)" stroke="#4a2c18" stroke-width="11" stroke-linejoin="round"/>
+  <ellipse cx="349" cy="222" rx="35" ry="10" fill="#c99552" stroke="#4a2c18" stroke-width="9"/>
+
+  <!-- グリップすべり止め -->
+  <rect x="228" y="346" width="56" height="14" rx="7" fill="#c88d48" stroke="#4a2c18" stroke-width="8"/>
+
+  <!-- 玉（大皿の上を舞うイメージ） -->
+  <g transform="translate(352, 160) rotate(-18)">
+    <circle cx="0" cy="0" r="66" fill="url(#tama)" stroke="#4a2c18" stroke-width="11"/>
+    <!-- 白いガイド帯 -->
+    <path d="M-46 42 Q0 58 46 42" fill="none" stroke="#fff7ea" stroke-width="12" stroke-linecap="round"/>
+    <!-- 穴 -->
+    <ellipse cx="0" cy="54" rx="16" ry="9" fill="#3a2012"/>
+    <!-- ツヤ -->
+    <ellipse cx="-22" cy="-24" rx="18" ry="11" transform="rotate(-28 -22 -24)" fill="#ffffff" opacity="0.45"/>
+  </g>
+</svg>

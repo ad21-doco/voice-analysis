@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#c83e2b" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="けん玉" />
+  <meta name="description" content="スマホの加速度センサーで振って遊べる2Dイラスト調けん玉PWAアプリ" />
+  <title>けん玉シミュレーター</title>
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="icon" type="image/svg+xml" href="./icons/icon.svg" />
+  <link rel="apple-touch-icon" href="./icons/icon-192.png" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <main class="stage" aria-label="けん玉プレイ画面">
+    <canvas id="kendama-canvas"></canvas>
+
+    <!-- 上部 HUD -->
+    <header class="hud-top">
+      <div class="score-pill" aria-live="polite">
+        <div class="score-item">
+          <span class="score-label">連続</span>
+          <strong id="combo-value">0</strong>
+        </div>
+        <span class="score-divider"></span>
+        <div class="score-item">
+          <span class="score-label">最高</span>
+          <strong id="best-value">0</strong>
+        </div>
+      </div>
+
+      <div class="hud-actions">
+        <button id="btn-mute" class="icon-btn" type="button" aria-label="音声の切り替え" title="音声 ON/OFF">
+          <span id="mute-icon">🔊</span>
+        </button>
+        <button id="btn-reset" class="icon-btn" type="button" aria-label="玉を初期位置へ戻す" title="玉リセット">
+          ↺
+        </button>
+        <button id="btn-settings" class="icon-btn" type="button" aria-label="設定を開く" title="設定">
+          ⚙
+        </button>
+      </div>
+    </header>
+
+    <!-- センサー値モニター（設定でON/OFF） -->
+    <aside id="debug-panel" class="debug-panel hidden" aria-label="センサーモニター">
+      <div>状態: <span id="dbg-status">waiting</span></div>
+      <div>加速度X: <span id="dbg-ax">0.00</span></div>
+      <div>加速度Y: <span id="dbg-ay">0.00</span></div>
+      <div>傾き: <span id="dbg-tilt">0.0°</span></div>
+      <div>ヒット音: <span id="dbg-hits">0</span></div>
+    </aside>
+
+    <!-- 下部補助バー -->
+    <footer id="bottom-bar" class="bottom-bar">
+      <button id="btn-snap" class="snap-btn" type="button">
+        ポンッと上げる
+      </button>
+      <p id="hint-text" class="hint-text">スマホを軽く上下に振るか、画面をドラッグ</p>
+    </footer>
+
+    <!-- 初回スタートオーバーレイ -->
+    <section id="start-overlay" class="overlay" aria-modal="true" role="dialog" aria-labelledby="app-title">
+      <div class="card start-card">
+        <div class="emblem">
+          <img src="./icons/icon.svg" alt="けん玉イラスト" width="76" height="76" />
+        </div>
+        <h1 id="app-title">けん玉シミュレーター</h1>
+        <p class="lead">
+          スマホを軽く上下に振って玉を上げ、<br />
+          <strong>大皿・小皿・剣先</strong>で受け止めよう！
+        </p>
+        <p class="safety-note">
+          ※ 安全のため、手首の軽いスナップだけで十分遊べる感度に調整しています。スマホを落とさないようご注意ください。
+        </p>
+        <div class="start-buttons">
+          <button id="btn-start-sensor" class="primary-btn" type="button">
+            センサーと音を有効にしてはじめる
+          </button>
+          <button id="btn-start-touch" class="secondary-btn" type="button">
+            画面タッチで遊ぶ（PC・センサーなし）
+          </button>
+        </div>
+        <p id="sensor-notice" class="notice-text hidden"></p>
+      </div>
+    </section>
+
+    <!-- 設定モーダル -->
+    <section id="settings-modal" class="overlay hidden" aria-modal="true" role="dialog" aria-labelledby="settings-title">
+      <div class="card settings-card">
+        <div class="modal-header">
+          <h2 id="settings-title">設定</h2>
+          <button id="btn-close-settings" class="close-btn" type="button" aria-label="設定を閉じる">✕</button>
+        </div>
+
+        <div class="setting-group">
+          <label class="setting-label" for="input-sensitivity">
+            <span>センサー感度</span>
+            <strong id="sensitivity-value">1.2x</strong>
+          </label>
+          <input id="input-sensitivity" type="range" min="0.5" max="2.5" step="0.1" value="1.2" />
+        </div>
+
+        <div class="setting-group setting-row">
+          <div>
+            <div class="setting-label-plain">上下方向を反転</div>
+            <div class="setting-desc">端末によって振りの上下が逆になるときに ON</div>
+          </div>
+          <label class="switch">
+            <input id="input-invert-y" type="checkbox" />
+            <span class="slider"></span>
+          </label>
+        </div>
+
+        <div class="setting-group">
+          <div class="setting-label-plain">操作モード</div>
+          <div class="segmented" role="radiogroup" aria-label="操作モード">
+            <button id="mode-auto" class="seg-btn active" type="button" data-mode="auto">センサー＋タッチ</button>
+            <button id="mode-touch" class="seg-btn" type="button" data-mode="touch">タッチのみ</button>
+          </div>
+        </div>
+
+        <div class="setting-group">
+          <div class="setting-label-plain">玉の色</div>
+          <div class="color-picker" id="color-picker">
+            <button class="color-chip active" type="button" data-color="red" aria-label="朱赤">
+              <span class="dot" style="background:#d93829"></span>朱赤
+            </button>
+            <button class="color-chip" type="button" data-color="indigo" aria-label="藍">
+              <span class="dot" style="background:#28558a"></span>藍
+            </button>
+            <button class="color-chip" type="button" data-color="sakura" aria-label="桜">
+              <span class="dot" style="background:#e57a90"></span>桜
+            </button>
+            <button class="color-chip" type="button" data-color="natural" aria-label="木地">
+              <span class="dot" style="background:#d8a566"></span>木地
+            </button>
+          </div>
+        </div>
+
+        <div class="setting-group setting-row">
+          <div>
+            <div class="setting-label-plain">センサー値モニター</div>
+            <div class="setting-desc">加速度・傾き・ヒット回数を画面に表示</div>
+          </div>
+          <label class="switch">
+            <input id="input-debug" type="checkbox" />
+            <span class="slider"></span>
+          </label>
+        </div>
+
+        <div class="setting-group pwa-box">
+          <button id="btn-install" class="primary-btn hidden" type="button">
+            ホーム画面に追加（PWAインストール）
+          </button>
+          <p class="pwa-hint">
+            iPhone（Safari）の場合は、下部メニューの「共有」→「ホーム画面に追加」で全画面アプリとして遊べます。
+          </p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script type="module" src="./src/app.js"></script>
+</body>
+</html>
